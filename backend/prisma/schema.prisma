@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model NFT {
+  id          String    @id
+  name        String
+  description String
+  url         String
+  creator     String
+  owner       String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  listings    Listing[]
+
+  @@index([owner])
+  @@index([creator])
+  @@map("nfts")
+}
+
+model Listing {
+  id        String    @id
+  nftId     String
+  nft       NFT       @relation(fields: [nftId], references: [id])
+  price     String    // Store as string to handle large numbers
+  seller    String
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  soldAt    DateTime?
+  buyer     String?
+
+  @@index([active])
+  @@index([seller])
+  @@index([nftId])
+  @@map("listings")
+}
+
+model Event {
+  id              String   @id @default(uuid())
+  eventType       String
+  transactionHash String
+  blockNumber     String
+  timestamp       DateTime
+  data            Json
+  processed       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  @@index([eventType])
+  @@index([processed])
+  @@index([transactionHash])
+  @@map("events")
+}
